@@ -33,6 +33,12 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
+    val movies = listOf(
+        Movie(1, "Interstellar", "Science Fiction", 9),
+        Movie(2, "The Last Samurai", "Drama", 10),
+        Movie(3, "Inception", "Science Fiction", 8)
+    )
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -41,7 +47,10 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     ) {
         Text(text = "My Movie Tracker")
         Text(text = "My watched movies")
-        Text(text = "No movies yet.")
+
+        for (movie in movies) {
+            Text(text = "${movie.title} - ${movie.genre} - ${movie.rating}/10")
+        }
     }
 }
 
