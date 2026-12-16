@@ -18,6 +18,12 @@ import com.example.mymovietracker.ui.theme.MyMovieTrackerTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.FilterChip
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,12 +47,34 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         Movie(2, "The Last Samurai", "Drama", 10),
         Movie(3, "Inception", "Science Fiction", 8)
     )
+    val genres = listOf("All", "Science Fiction", "Drama")
+
+    var selectedGenre by rememberSaveable {
+        mutableStateOf("All")
+    }
+
+    val visibleMovies = movies.filter { movie ->
+        selectedGenre == "All" || movie.genre == selectedGenre
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        item {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(genres) { genre ->
+                    FilterChip(
+                        selected = selectedGenre == genre,
+                        onClick = { selectedGenre = genre },
+                        label = { Text(text = genre) }
+                    )
+                }
+            }
+        }
         item {
             Text(text = "My Movie Tracker")
         }
@@ -55,7 +83,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             Text(text = "My watched movies")
         }
 
-        items(movies, key = { it.id }) { movie ->
+        items(visibleMovies, key = { it.id }) { movie ->
             MovieCard(movie = movie)
         }
     }
