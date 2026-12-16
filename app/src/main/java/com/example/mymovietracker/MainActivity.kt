@@ -15,6 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mymovietracker.ui.theme.MyMovieTrackerTheme
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,17 +42,21 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         Movie(3, "Inception", "Science Fiction", 8)
     )
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(text = "My Movie Tracker")
-        Text(text = "My watched movies")
+        item {
+            Text(text = "My Movie Tracker")
+        }
 
-        for (movie in movies) {
-            Text(text = "${movie.title} - ${movie.genre} - ${movie.rating}/10")
+        item {
+            Text(text = "My watched movies")
+        }
+
+        items(movies, key = { it.id }) { movie ->
+            MovieCard(movie = movie)
         }
     }
 }
