@@ -24,6 +24,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.ui.Alignment
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,9 +36,19 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            MyMovieTrackerTheme {
+            val systemDarkTheme = isSystemInDarkTheme()
+
+            var darkTheme by rememberSaveable {
+                mutableStateOf(systemDarkTheme)
+            }
+
+            MyMovieTrackerTheme(darkTheme = darkTheme) {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    HomeScreen(modifier = Modifier.padding(innerPadding))
+                    HomeScreen(
+                        modifier = Modifier.padding(innerPadding),
+                        darkTheme = darkTheme,
+                        onDarkThemeChange = { darkTheme = it }
+                    )
                 }
             }
         }
@@ -41,7 +56,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(
+    darkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val movies = listOf(
         Movie(1, "Interstellar", "Science Fiction", 9),
         Movie(2, "The Last Samurai", "Drama", 10),
@@ -76,7 +95,19 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             }
         }
         item {
-            Text(text = "My Movie Tracker")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "My Movie Tracker")
+
+                Button(
+                    onClick = { onDarkThemeChange(!darkTheme) }
+                ) {
+                    Text(text = if (darkTheme) "Light" else "Dark")
+                }
+            }
         }
 
         item {
@@ -92,7 +123,10 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    MyMovieTrackerTheme {
-        HomeScreen()
+    MyMovieTrackerTheme(darkTheme = false) {
+        HomeScreen(
+            darkTheme = false,
+            onDarkThemeChange = {}
+        )
     }
 }
